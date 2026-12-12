@@ -1,0 +1,335 @@
+<Window x:Class="Crypton.LogHunter.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="clr-namespace:Crypton.LogHunter.App.Services"
+        xmlns:vm="clr-namespace:Crypton.LogHunter.App.ViewModels"
+        Title="Crypton LogHunter"
+        Style="{StaticResource CryptonWindow}"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="1320" Height="840" MinWidth="980" MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style x:Key="FindingRow" TargetType="DataGridRow">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Severity}" Value="Kritik"><Setter Property="Background" Value="#5A1717"/></DataTrigger>
+                <DataTrigger Binding="{Binding Severity}" Value="Yuksek"><Setter Property="Background" Value="#4A1E1E"/></DataTrigger>
+                <DataTrigger Binding="{Binding Severity}" Value="Orta"><Setter Property="Background" Value="#3D3414"/></DataTrigger>
+                <DataTrigger Binding="{Binding Severity}" Value="Dusuk"><Setter Property="Background" Value="#1B2B3D"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="RuleRowStyle" TargetType="DataGridRow">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Active}" Value="False"><Setter Property="Foreground" Value="{StaticResource Warning}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Enabled}" Value="False"><Setter Property="Opacity" Value="0.45"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="SectionCard" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+        </Style>
+        <Style x:Key="SectionDesc" TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,3,0,10"/>
+        </Style>
+        <Style x:Key="ListBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="Height" Value="74"/>
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="FontFamily" Value="{StaticResource Mono}"/>
+            <Setter Property="MaxLength" Value="20000"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
+            <DockPanel LastChildFill="False">
+                <Image Source="{StaticResource LogoImage}" Width="28" Height="28" DockPanel.Dock="Left"/>
+                <TextBlock Text="CRYPTON" FontWeight="Bold" FontSize="15" VerticalAlignment="Center" Margin="10,0,0,0" DockPanel.Dock="Left"/>
+                <TextBlock Text="LOGHUNTER" Foreground="{StaticResource TextDim}" FontSize="11" VerticalAlignment="Center" Margin="8,2,0,0" DockPanel.Dock="Left"/>
+                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12" Text="{Binding AdminNote}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource Warning}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAdmin}" Value="True"><Setter Property="Foreground" Value="{StaticResource TextDim}"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource TextFaint}" Margin="0,0,16,0"
+                           Text="Salt okunur · telemetri yok"/>
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="14,6">
+            <TextBlock Text="{Binding Status}" Foreground="{StaticResource TextDim}" TextTrimming="CharacterEllipsis"/>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Kaynak ve tarama -->
+            <Border Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="12">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Taramayı başlat" Command="{Binding ScanCommand}" Style="{StaticResource AccentButton}" MinWidth="150"/>
+                            <Button Content="İptal" Command="{Binding CancelCommand}" Style="{StaticResource DangerButton}" MinWidth="80" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <ProgressBar IsIndeterminate="{Binding IsScanning}" Height="6" Margin="0,10,0,0"
+                                     Foreground="{StaticResource Accent}" Background="{StaticResource Bg3}" BorderThickness="0"/>
+                    </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="12,12,12,0">
+                            <TextBlock Text="KAYNAK" Style="{StaticResource Caption}" Margin="2,0,0,6"/>
+                            <RadioButton Content="Bu bilgisayar" GroupName="src" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static vm:SourceMode.Yerel}}"/>
+                            <RadioButton Content=".evtx dosyaları" GroupName="src" Margin="0,4,0,0" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static vm:SourceMode.Evtx}}"/>
+                            <RadioButton Content="Uzak bilgisayar" GroupName="src" Margin="0,4,0,0" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static vm:SourceMode.Uzak}}"/>
+
+                            <StackPanel Margin="0,10,0,0" Visibility="{Binding IsEvtx, Converter={StaticResource BoolToVis}}">
+                                <ListBox ItemsSource="{Binding EvtxFiles}" Height="96" AutomationProperties.Name=".evtx dosyaları"
+                                         svc:Shake.Trigger="{Binding EvtxState.Shake}" svc:Shake.HasError="{Binding EvtxState.HasError}"/>
+                                <TextBlock Style="{StaticResource FieldError}" Text="{Binding EvtxState.Error}" Visibility="{Binding EvtxState.HasError, Converter={StaticResource BoolToVis}}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <Button Content="Dosya ekle…" Command="{Binding AddEvtxCommand}"/>
+                                    <Button Content="Temizle" Command="{Binding ClearEvtxCommand}" Style="{StaticResource GhostButton}" Margin="6,0,0,0"/>
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0" Text="Dosyalar akış hâlinde okunur; büyük .evtx dosyaları desteklenir."/>
+                            </StackPanel>
+
+                            <StackPanel Margin="0,10,0,0" Visibility="{Binding IsRemote, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Bilgisayar adı" Style="{StaticResource Label}"/>
+                                <TextBox Text="{Binding RemoteComputer, UpdateSourceTrigger=PropertyChanged}" MaxLength="255" AutomationProperties.Name="Bilgisayar adı"
+                                         svc:Shake.Trigger="{Binding RemoteState.Shake}" svc:Shake.HasError="{Binding RemoteState.HasError}"/>
+                                <TextBlock Style="{StaticResource FieldError}" Text="{Binding RemoteState.Error}" Visibility="{Binding RemoteState.HasError, Converter={StaticResource BoolToVis}}"/>
+                                <TextBlock Text="Etki alanı (isteğe bağlı)" Style="{StaticResource Label}" Margin="0,8,0,0"/>
+                                <TextBox Text="{Binding RemoteDomain, UpdateSourceTrigger=PropertyChanged}" MaxLength="255"/>
+                                <TextBlock Text="Kullanıcı (boşsa geçerli oturum)" Style="{StaticResource Label}" Margin="0,8,0,0"/>
+                                <TextBox Text="{Binding RemoteUser, UpdateSourceTrigger=PropertyChanged}" MaxLength="255"/>
+                                <TextBlock Text="Parola" Style="{StaticResource Label}" Margin="0,8,0,0"/>
+                                <PasswordBox x:Name="RemotePassword" PasswordChanged="RemotePassword_Changed" AutomationProperties.Name="Uzak parola"/>
+                                <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0" Text="Kimlik bilgileri yalnızca bellekte tutulur, diske yazılmaz. Hedefte 'Uzak Olay Günlüğü Yönetimi' güvenlik duvarı kuralı açık olmalıdır."/>
+                            </StackPanel>
+
+                            <TextBlock Text="ZAMAN ARALIĞI" Style="{StaticResource Caption}" Margin="2,16,0,6"/>
+                            <ComboBox ItemsSource="{Binding TimeRanges}" SelectedIndex="{Binding SelectedRange}" AutomationProperties.Name="Zaman aralığı"/>
+                            <Grid Margin="0,8,0,0" Visibility="{Binding IsCustomRange, Converter={StaticResource BoolToVis}}">
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Başlangıç" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding CustomFrom, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource Mono}" MaxLength="10"
+                                             svc:Shake.Trigger="{Binding RangeState.Shake}" svc:Shake.HasError="{Binding RangeState.HasError}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Bitiş" Style="{StaticResource Label}"/>
+                                    <TextBox Text="{Binding CustomTo, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource Mono}" MaxLength="10"
+                                             svc:Shake.HasError="{Binding RangeState.HasError}"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Style="{StaticResource FieldError}" Text="{Binding RangeState.Error}" Visibility="{Binding RangeState.HasError, Converter={StaticResource BoolToVis}}"/>
+
+                            <StackPanel Visibility="{Binding ShowChannels, Converter={StaticResource BoolToVis}}">
+                                <DockPanel Margin="2,16,0,6">
+                                    <Button DockPanel.Dock="Right" Content="Yenile" Command="{Binding ProbeCommand}" Style="{StaticResource LinkButton}"/>
+                                    <TextBlock Text="GÜNLÜKLER" Style="{StaticResource Caption}"/>
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding ChannelOptions}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,0,0,6">
+                                                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}"/>
+                                                <TextBlock Text="{Binding State}" Style="{StaticResource Hint}" Margin="24,0,0,0" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <TabControl Grid.Column="1" Margin="10">
+                <TabItem Header="Bulgular">
+                    <Grid Margin="6">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*" MinHeight="140"/>
+                            <RowDefinition Height="6"/>
+                            <RowDefinition Height="260" MinHeight="120"/>
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="0,0,0,8">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <CheckBox Content="Gürültü modu" IsChecked="{Binding NoiseMode}" VerticalAlignment="Center" Margin="0,0,16,0"
+                                          ToolTip="Korelasyonsuz ham eşleşmeleri ve Düşük/Bilgi önemli kayıtları da gösterir."/>
+                                <Button Content="CSV" Command="{Binding ExportCommand}" CommandParameter="csv" Margin="0,0,6,0"/>
+                                <Button Content="Markdown" Command="{Binding ExportCommand}" CommandParameter="md" Margin="0,0,6,0"/>
+                                <Button Content="HTML" Command="{Binding ExportCommand}" CommandParameter="html"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource TextDim}" Margin="0,0,12,0"/>
+                        </DockPanel>
+                        <DataGrid Grid.Row="1" ItemsSource="{Binding Findings}" SelectedItem="{Binding SelectedFinding}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  RowStyle="{StaticResource FindingRow}" AutomationProperties.Name="Bulgular">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Önem" Binding="{Binding SeverityText}" Width="70"/>
+                                <DataGridTextColumn Header="Kural" Binding="{Binding RuleId}" Width="64"/>
+                                <DataGridTextColumn Header="Başlık" Binding="{Binding Title}" Width="2*"/>
+                                <DataGridTextColumn Header="MITRE" Binding="{Binding Mitre}" Width="84"/>
+                                <DataGridTextColumn Header="Hesap" Binding="{Binding Account}" Width="*"/>
+                                <DataGridTextColumn Header="Host" Binding="{Binding Host}" Width="*"/>
+                                <DataGridTextColumn Header="Kaynak IP" Binding="{Binding SourceIp}" Width="110"/>
+                                <DataGridTextColumn Header="Adet" Binding="{Binding Count}" Width="52"/>
+                                <DataGridTextColumn Header="İlk (UTC)" Binding="{Binding FirstUtc, StringFormat=yyyy-MM-dd HH:mm}" Width="118"/>
+                                <DataGridTextColumn Header="Son (UTC)" Binding="{Binding LastUtc, StringFormat=yyyy-MM-dd HH:mm}" Width="118"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <GridSplitter Grid.Row="2" HorizontalAlignment="Stretch" Height="6"/>
+                        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="12,10" Visibility="{Binding SelectedFinding, Converter={StaticResource NullToVis}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel DataContext="{Binding SelectedFinding}">
+                                        <TextBlock FontWeight="SemiBold" TextWrapping="Wrap">
+                                            <Run Text="{Binding RuleId, Mode=OneWay}" Foreground="{StaticResource Accent}"/><Run Text="  "/><Run Text="{Binding Title, Mode=OneWay}"/>
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,0">
+                                            <Run Text="{Binding SeverityText, Mode=OneWay}"/><Run Text=" · MITRE "/><Run Text="{Binding Mitre, Mode=OneWay}"/><Run Text=" · Olay ID: "/><Run Text="{Binding EventIdsText, Mode=OneWay}"/><Run Text=" · Adet: "/><Run Text="{Binding Count, Mode=OneWay}"/>
+                                        </TextBlock>
+                                        <TextBlock Text="Neden önemli" Style="{StaticResource Label}" Margin="0,10,0,0"/>
+                                        <TextBlock Text="{Binding Rationale}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="Ayrıntılar" Style="{StaticResource Label}" Margin="0,10,0,0"/>
+                                        <ItemsControl ItemsSource="{Binding Details}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" FontFamily="{StaticResource Mono}" FontSize="12"/></DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </ScrollViewer>
+                                <DockPanel Grid.Column="2">
+                                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                                        <Button DockPanel.Dock="Right" Content="Kopyala" Click="CopySample_Click" Style="{StaticResource LinkButton}"/>
+                                        <TextBlock Text="Örnek ham XML" Style="{StaticResource Label}"/>
+                                    </DockPanel>
+                                    <TextBox Text="{Binding SelectedFinding.SampleXml, Mode=OneWay}" IsReadOnly="True" FontFamily="{StaticResource Mono}" FontSize="11"
+                                             TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Örnek ham XML"/>
+                                </DockPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="Kurallar ve kapsam">
+                    <DockPanel Margin="6">
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                   Text="Turuncu satırlar 'kapsam dışı' kurallardır: ilgili günlük veya denetim ilkesi kapalı olduğundan bu kural tetiklenemez — bu, temiz sonuç demek değildir. Onay kutusuyla kural kapatılabilir (Ayarlar'da 'Kaydet' ile kalıcı olur)."/>
+                        <DataGrid ItemsSource="{Binding Rules}" AutoGenerateColumns="False" RowStyle="{StaticResource RuleRowStyle}" CanUserAddRows="False"
+                                  RowHeight="NaN" MinRowHeight="32"
+                                  AutomationProperties.Name="Kurallar">
+                            <DataGrid.Columns>
+                                <DataGridCheckBoxColumn Header="Açık" Binding="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" Width="44"/>
+                                <DataGridTextColumn Header="Kural" Binding="{Binding Rule.Id}" Width="64" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Başlık" Binding="{Binding Rule.Title}" Width="2*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Önem" Binding="{Binding Rule.SeverityText}" Width="62" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="MITRE" Binding="{Binding Rule.Mitre}" Width="80" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Olaylar" Binding="{Binding Rule.KeysText}" Width="1.4*" IsReadOnly="True"/>
+                                <DataGridTemplateColumn Header="Durum / gerekli ayar" Width="3*" IsReadOnly="True">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="2,6" VerticalAlignment="Center"/></DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                            <DataGrid.RowDetailsTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Rule.Rationale}" TextWrapping="Wrap" Margin="54,4,12,8" Foreground="{StaticResource TextDim}"/>
+                                </DataTemplate>
+                            </DataGrid.RowDetailsTemplate>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
+
+                <TabItem Header="Ayarlar">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid Margin="6,4,6,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="İzin listesi (bilinen zararsız)" Style="{StaticResource SectionTitle}"/>
+                                        <TextBlock Style="{StaticResource SectionDesc}" Text="Her satıra bir değer; '*' joker karakteri desteklenir. Eşleşen kayıtlar bulgu üretmez, bastırılan sayısı raporda belirtilir."/>
+                                        <TextBlock Text="Hesaplar (ör. svc_backup, CORP\scanner)" Style="{StaticResource Label}"/>
+                                        <TextBox Text="{Binding AllowAccounts, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListBox}" AutomationProperties.Name="İzinli hesaplar"/>
+                                        <TextBlock Text="Hostlar" Style="{StaticResource Label}" Margin="0,8,0,0"/>
+                                        <TextBox Text="{Binding AllowHosts, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListBox}"/>
+                                        <TextBlock Text="IP adresleri (ör. 10.0.5.*)" Style="{StaticResource Label}" Margin="0,8,0,0"/>
+                                        <TextBox Text="{Binding AllowIps, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListBox}"/>
+                                        <TextBlock Text="Yollar (içeren eşleşir)" Style="{StaticResource Label}" Margin="0,8,0,0"/>
+                                        <TextBox Text="{Binding AllowPaths, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListBox}"/>
+                                        <TextBlock Text="İmzalayan / şirket (Sysmon alanları)" Style="{StaticResource Label}" Margin="0,8,0,0"/>
+                                        <TextBox Text="{Binding AllowSigners, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListBox}"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="Eşikler ve korelasyon" Style="{StaticResource SectionTitle}"/>
+                                        <TextBlock Style="{StaticResource SectionDesc}" Text="Tekil başarısız oturumlar raporlanmaz; yalnızca bu eşikleri aşan örüntüler bulgu olur."/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                            <StackPanel><TextBlock Text="Kaba kuvvet: deneme" Style="{StaticResource Label}"/><TextBox Text="{Binding BruteForceCount}"/></StackPanel>
+                                            <StackPanel Grid.Column="2"><TextBlock Text="… dakika içinde" Style="{StaticResource Label}"/><TextBox Text="{Binding BruteForceMinutes}"/></StackPanel>
+                                            <StackPanel Grid.Row="1" Margin="0,8,0,0"><TextBlock Text="Püskürtme: farklı hesap" Style="{StaticResource Label}"/><TextBox Text="{Binding SprayAccounts}"/></StackPanel>
+                                            <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,8,0,0"><TextBlock Text="… dakika içinde" Style="{StaticResource Label}"/><TextBox Text="{Binding SprayMinutes}"/></StackPanel>
+                                            <StackPanel Grid.Row="2" Margin="0,8,0,0"><TextBlock Text="Yanal hareket: host" Style="{StaticResource Label}"/><TextBox Text="{Binding LateralHosts}"/></StackPanel>
+                                            <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,8,0,0"><TextBlock Text="… dakika içinde" Style="{StaticResource Label}"/><TextBox Text="{Binding LateralMinutes}"/></StackPanel>
+                                            <StackPanel Grid.Row="3" Margin="0,8,0,0"><TextBlock Text="Kerberoasting: servis / saat" Style="{StaticResource Label}"/><TextBox Text="{Binding KerberoastServices}"/></StackPanel>
+                                            <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,8,0,0"><TextBlock Text="Korelasyon penceresi (dk)" Style="{StaticResource Label}"/><TextBox Text="{Binding CorrelationMinutes}"/></StackPanel>
+                                        </Grid>
+                                        <TextBlock Style="{StaticResource FieldError}" Text="{Binding ThresholdState.Error}" Visibility="{Binding ThresholdState.HasError, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="PowerShell anahtar kelimeleri" Style="{StaticResource SectionTitle}"/>
+                                        <TextBlock Style="{StaticResource SectionDesc}" Text="Kelime sınırıyla eşleşir (IEX, 'index' içinde eşleşmez). Güçlü kelime tek başına Yüksek; zayıf kelimeler: 1 = Düşük, 2 = Orta, 3+ = Yüksek."/>
+                                        <TextBlock Text="Güçlü" Style="{StaticResource Label}"/>
+                                        <TextBox Text="{Binding StrongKeywordsText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListBox}" Height="96"/>
+                                        <TextBlock Text="Zayıf" Style="{StaticResource Label}" Margin="0,8,0,0"/>
+                                        <TextBox Text="{Binding KeywordsText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ListBox}" Height="96"/>
+                                        <Button Content="Varsayılanlara dön" Command="{Binding ResetKeywordsCommand}" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource SectionCard}">
+                                    <StackPanel>
+                                        <TextBlock Text="Veri" Style="{StaticResource SectionTitle}"/>
+                                        <TextBlock Style="{StaticResource SectionDesc}" Text="Yalnızca ayarlar bu klasörde saklanır. Günlükler salt okunur açılır; hiçbir günlük değiştirilmez veya silinmez. Uzak parola diske yazılmaz."/>
+                                        <TextBox Text="{Binding DataDir, Mode=OneWay}" IsReadOnly="True" FontFamily="{StaticResource Mono}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Button Content="Ayarları kaydet" Command="{Binding SaveSettingsCommand}" Style="{StaticResource AccentButton}" HorizontalAlignment="Left" MinWidth="140"/>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </DockPanel>
+</Window>

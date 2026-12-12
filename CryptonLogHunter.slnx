@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Crypton.LogHunter.Core/Crypton.LogHunter.Core.csproj" />
+    <Project Path="src/CryptonLogHunter/CryptonLogHunter.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Crypton.LogHunter.Tests/Crypton.LogHunter.Tests.csproj" />
+  </Folder>
+</Solution>
