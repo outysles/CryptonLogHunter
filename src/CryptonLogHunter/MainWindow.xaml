@@ -62,8 +62,6 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
-                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource TextFaint}" Margin="0,0,16,0"
-                           Text="Salt okunur · telemetri yok"/>
             </DockPanel>
         </Border>
 
