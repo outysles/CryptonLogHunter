@@ -19,6 +19,23 @@ public sealed class ChannelOption : ObservableObject
     public string Name => Channels.Short(Channel);
     public bool IsChecked { get => _checked; set => Set(ref _checked, value); }
     public string State { get => _state; set => Set(ref _state, value); }
+
+    private string _short = "…", _kind = "Off";
+    public string ShortState { get => _short; private set => Set(ref _short, value); }
+    /// <summary>Ok / Warn / Off — rozet rengi için.</summary>
+    public string Kind { get => _kind; private set => Set(ref _kind, value); }
+
+    public void Apply(ChannelStatus s)
+    {
+        State = DetectionEngine.StateText(s);
+        (ShortState, Kind) = s.State switch
+        {
+            ChannelState.Var => ("Hazır", "Ok"),
+            ChannelState.ErisimYok => ("Yönetici gerekli", "Warn"),
+            ChannelState.Yok => (s.Message.Contains("devre dışı") ? "Kapalı" : "Yok", "Off"),
+            _ => ("Hata", "Warn"),
+        };
+    }
 }
 
 public sealed class RuleRow : ObservableObject
@@ -213,7 +230,7 @@ public sealed class MainViewModel : ObservableObject
             foreach (var s in st)
             {
                 var o = ChannelOptions.First(c => c.Channel == s.Channel);
-                o.State = DetectionEngine.StateText(s);
+                o.Apply(s);
                 if (s.State == ChannelState.Yok) o.IsChecked = false;
             }
         }
@@ -302,7 +319,7 @@ public sealed class MainViewModel : ObservableObject
             row.Status = c == null ? "Devre dışı" : c.Message;
         }
         foreach (var o in ChannelOptions)
-            if (o.IsChecked && r.Channels.TryGetValue(o.Channel, out var s) && Mode != SourceMode.Evtx) o.State = DetectionEngine.StateText(s);
+            if (o.IsChecked && r.Channels.TryGetValue(o.Channel, out var s) && Mode != SourceMode.Evtx) o.Apply(s);
         RefreshFindings();
         var off = r.Coverage.Count(c => !c.Active);
         var denied = r.Channels.Values.Any(c => c.Channel == Channels.Security && c.State == ChannelState.ErisimYok);

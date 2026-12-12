@@ -145,10 +145,31 @@
                                 <ItemsControl ItemsSource="{Binding ChannelOptions}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <StackPanel Margin="0,0,0,6">
-                                                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}"/>
-                                                <TextBlock Text="{Binding State}" Style="{StaticResource Hint}" Margin="24,0,0,0" TextWrapping="Wrap"/>
-                                            </StackPanel>
+                                            <DockPanel Margin="0,0,0,7" ToolTip="{Binding State}">
+                                                <Border DockPanel.Dock="Right" CornerRadius="3" Padding="6,1" VerticalAlignment="Center">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{StaticResource Bg3}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Kind}" Value="Ok"><Setter Property="Background" Value="{StaticResource AccentSoft}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Kind}" Value="Warn"><Setter Property="Background" Value="#33FFC04D"/></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding ShortState}" FontSize="11">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{StaticResource TextFaint}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Kind}" Value="Ok"><Setter Property="Foreground" Value="{StaticResource Accent}"/></DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Kind}" Value="Warn"><Setter Property="Foreground" Value="{StaticResource Warning}"/></DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Border>
+                                                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" VerticalAlignment="Center"/>
+                                            </DockPanel>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>

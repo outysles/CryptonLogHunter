@@ -40,8 +40,8 @@ public static class Channels
         TaskScheduler => "Görev Zamanlayıcı",
         WinRM => "WinRM",
         Defender => "Defender",
-        RdpRcm => "RDP (RemoteConnectionManager)",
-        RdpLsm => "RDP (LocalSessionManager)",
+        RdpRcm => "RDP bağlantıları",
+        RdpLsm => "RDP oturumları",
         _ => channel,
     };
 }
