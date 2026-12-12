@@ -94,13 +94,14 @@
                             <RadioButton Content="Uzak bilgisayar" GroupName="src" Margin="0,4,0,0" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static vm:SourceMode.Uzak}}"/>
 
                             <StackPanel Margin="0,10,0,0" Visibility="{Binding IsEvtx, Converter={StaticResource BoolToVis}}">
-                                <ListBox ItemsSource="{Binding EvtxFiles}" Height="96" AutomationProperties.Name=".evtx dosyaları"
-                                         svc:Shake.Trigger="{Binding EvtxState.Shake}" svc:Shake.HasError="{Binding EvtxState.HasError}"/>
-                                <TextBlock Style="{StaticResource FieldError}" Text="{Binding EvtxState.Error}" Visibility="{Binding EvtxState.HasError, Converter={StaticResource BoolToVis}}"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <Button Content="Dosya ekle…" Command="{Binding AddEvtxCommand}"/>
+                                <ListBox ItemsSource="{Binding EvtxFiles}" MaxHeight="120" Margin="0,0,0,6" AutomationProperties.Name=".evtx dosyaları"
+                                         Visibility="{Binding HasEvtx, Converter={StaticResource BoolToVis}}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Dosya ekle…" Command="{Binding AddEvtxCommand}"
+                                            svc:Shake.Trigger="{Binding EvtxState.Shake}" svc:Shake.HasError="{Binding EvtxState.HasError}"/>
                                     <Button Content="Temizle" Command="{Binding ClearEvtxCommand}" Style="{StaticResource GhostButton}" Margin="6,0,0,0"/>
                                 </StackPanel>
+                                <TextBlock Style="{StaticResource FieldError}" Text="{Binding EvtxState.Error}" Visibility="{Binding EvtxState.HasError, Converter={StaticResource BoolToVis}}"/>
                                 <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0" Text="Dosyalar akış hâlinde okunur; büyük .evtx dosyaları desteklenir."/>
                             </StackPanel>
 

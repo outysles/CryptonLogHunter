@@ -74,12 +74,14 @@ public sealed class MainViewModel : ObservableObject
         SaveSettingsCommand = new RelayCommand(SaveSettings);
         ResetKeywordsCommand = new RelayCommand(() => { var d = new DetectionSettings(); StrongKeywordsText = Lines(d.StrongKeywords); KeywordsText = Lines(d.Keywords); });
         ProbeCommand = new AsyncCommand(ProbeAsync);
+        EvtxFiles.CollectionChanged += (_, _) => Raise(nameof(HasEvtx));
         IsAdmin = new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator);
         _ = ProbeAsync();
     }
 
     public ObservableCollection<ChannelOption> ChannelOptions { get; } = [];
     public ObservableCollection<string> EvtxFiles { get; } = [];
+    public bool HasEvtx => EvtxFiles.Count > 0;
     public ObservableCollection<Finding> Findings { get; } = [];
     public ObservableCollection<RuleRow> Rules { get; } = [];
     public string[] TimeRanges { get; } = ["Son 24 saat", "Son 7 gün", "Son 30 gün", "Son 90 gün", "Tümü", "Özel aralık"];
