@@ -319,7 +319,6 @@
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <Border Style="{StaticResource SectionCard}" Margin="0,8,0,0" HorizontalAlignment="Left" Width="560">
                                         <StackPanel>
-                                            <TextBlock Style="{StaticResource SectionDesc}" Text="Tekil başarısız oturumlar raporlanmaz; yalnızca bu eşikleri aşan örüntüler bulgu olur. Korelasyon penceresi, aynı kural/hesap/host eşleşmelerinin tek bulguda toplanacağı en uzun boşluktur."/>
                                             <Grid>
                                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                                 <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
