@@ -90,8 +90,8 @@
                         <StackPanel Margin="12,12,12,0">
                             <TextBlock Text="KAYNAK" Style="{StaticResource Caption}" Margin="2,0,0,6"/>
                             <RadioButton Content="Bu bilgisayar" GroupName="src" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static vm:SourceMode.Yerel}}"/>
-                            <RadioButton Content=".evtx dosyaları" GroupName="src" Margin="0,4,0,0" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static vm:SourceMode.Evtx}}"/>
-                            <RadioButton Content="Uzak bilgisayar" GroupName="src" Margin="0,4,0,0" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static vm:SourceMode.Uzak}}"/>
+                            <RadioButton Content=".evtx dosyaları" GroupName="src" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static vm:SourceMode.Evtx}}"/>
+                            <RadioButton Content="Uzak bilgisayar" GroupName="src" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static vm:SourceMode.Uzak}}"/>
 
                             <StackPanel Margin="0,10,0,0" Visibility="{Binding IsEvtx, Converter={StaticResource BoolToVis}}">
                                 <ListBox ItemsSource="{Binding EvtxFiles}" MaxHeight="120" Margin="0,0,0,6" AutomationProperties.Name=".evtx dosyaları"
