@@ -293,7 +293,6 @@
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <Border Style="{StaticResource SectionCard}" Margin="0,8,0,0">
                                         <StackPanel>
-                                            <TextBlock Style="{StaticResource SectionDesc}" Text="Bilinen zararsız kaynaklar. Her satıra bir değer; '*' joker karakteri desteklenir. Eşleşen kayıtlar bulgu üretmez, bastırılan sayısı raporda belirtilir."/>
                                             <Grid>
                                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                                 <StackPanel>
@@ -339,7 +338,6 @@
                             <TabItem Header="PowerShell anahtar kelimeleri">
                                 <Border Style="{StaticResource SectionCard}" Margin="0,8,0,0">
                                     <DockPanel>
-                                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionDesc}" Text="Kelime sınırıyla eşleşir (IEX, 'index' içinde eşleşmez); eş anlamlılar (IEX = Invoke-Expression) tek sayılır. Güçlü kelime tek başına Yüksek; zayıf kelimeler: 1 = Düşük, 2 = Orta, 3+ = Yüksek."/>
                                         <Button DockPanel.Dock="Bottom" Content="Varsayılanlara dön" Command="{Binding ResetKeywordsCommand}" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
                                         <Grid>
                                             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
