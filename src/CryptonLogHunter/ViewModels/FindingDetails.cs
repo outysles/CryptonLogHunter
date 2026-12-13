@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using Crypton.LogHunter.Core;
 
 namespace Crypton.LogHunter.App.ViewModels;
