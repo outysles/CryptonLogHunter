@@ -19,7 +19,6 @@ public sealed class CliOptions
     public TimeSpan? Since { get; set; } = TimeSpan.FromDays(7);
     public string? ReportPath { get; set; }
     public bool Noise { get; set; }
-    public string? Computer { get; set; }
 }
 
 public static class CliParser
@@ -27,15 +26,14 @@ public static class CliParser
     public const string Usage = """
         Kullanım:
           CryptonLogHunter.exe --scan [--evtx <dosya.evtx>]... [--channels Security,System,...]
-                               [--since 24h|7d|30d|all] [--report <yol.md|.html|.csv>] [--noise] [--computer <ad>]
+                               [--since 24h|7d|30d|all] [--report <yol.md|.html|.csv>] [--noise]
 
           --scan       Başsız tarama yapar (arayüz açılmaz).
           --evtx       Yerel günlük yerine .evtx dosyası okur (birden çok kez verilebilir). Varsayılan aralık: tümü.
           --channels   Taranacak kanallar (virgülle). Varsayılan: tüm desteklenen kanallar.
           --since      Zaman aralığı: 90m, 24h, 7d, 30d veya all. Varsayılan (yerel): 7d.
           --report     Rapor dosyası; biçim uzantıdan belirlenir.
-          --noise      Gürültü modu: ham eşleşmeleri (Düşük/Bilgi dahil) rapora yazar.
-          --computer   Uzak bilgisayar (geçerli Windows oturumunun kimliğiyle; parola komut satırından alınmaz).
+          --noise      Daha Fazla Bilgi: ham eşleşmeleri (Düşük/Bilgi dahil) rapora yazar.
 
         Çıkış kodu: 0 = yüksek önemli bulgu yok, 2 = Kritik/Yüksek bulgu var, 1 = hata, 64 = hatalı kullanım.
         """;
@@ -60,12 +58,10 @@ public static class CliParser
                 case "--since": o.Since = ParseSince(Next()); sinceGiven = true; break;
                 case "--report": o.ReportPath = Next(); break;
                 case "--noise": o.Noise = true; break;
-                case "--computer": o.Computer = Next(); break;
                 default: throw new UserException($"Bilinmeyen argüman: {a}");
             }
         }
         if (!o.Help && !o.Scan) throw new UserException("Başsız mod için --scan gereklidir.");
-        if (o.Evtx.Count > 0 && o.Computer != null) throw new UserException("--evtx ve --computer birlikte kullanılamaz.");
         if (o.Evtx.Count > 0 && !sinceGiven) o.Since = null;
         return o;
     }
@@ -112,7 +108,5 @@ public static class ScanRunner
     {
         EvtxFiles = [.. o.Evtx],
         ChannelList = o.Channels.Count > 0 ? [.. o.Channels] : [.. Channels.All],
-        FromUtc = o.Since is { } s ? DateTime.UtcNow - s : null,
-        Remote = o.Computer != null ? new RemoteTarget { Computer = o.Computer } : null,
-    };
+        FromUtc = o.Since is { } s ? DateTime.UtcNow - s : null,    };
 }

@@ -1,4 +1,4 @@
-using Crypton.LogHunter.Core;
+﻿using Crypton.LogHunter.Core;
 using static Crypton.LogHunter.Tests.T;
 
 namespace Crypton.LogHunter.Tests;
@@ -124,7 +124,7 @@ public class CliTests
     [InlineData("--scan", "--report")]
     [InlineData("--bogus")]
     [InlineData("--report", "x.md")]
-    [InlineData("--scan", "--evtx", "a.evtx", "--computer", "srv")]
+    [InlineData("--scan", "--computer", "srv")]
     public void Parse_Invalid_Throws(params string[] args) => Assert.Throws<UserException>(() => CliParser.Parse(args));
 
     [Fact]

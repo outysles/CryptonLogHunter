@@ -1,5 +1,4 @@
 ﻿using System.Collections.ObjectModel;
-using System.Security;
 using System.Security.Principal;
 using System.Windows;
 using Crypton.LogHunter.App.Mvvm;
@@ -9,7 +8,7 @@ using Microsoft.Win32;
 
 namespace Crypton.LogHunter.App.ViewModels;
 
-public enum SourceMode { Yerel, Evtx, Uzak }
+public enum SourceMode { Yerel, Evtx }
 
 public sealed class ChannelOption : ObservableObject
 {
@@ -55,8 +54,6 @@ public sealed class MainViewModel : ObservableObject
     private DetectionSettings _settings;
     private CancellationTokenSource? _cts;
     private ScanResult? _result;
-    private SecureString? _password;
-
     public MainViewModel(SettingsStore store)
     {
         _store = store;
@@ -105,24 +102,15 @@ public sealed class MainViewModel : ObservableObject
         set
         {
             if (!Set(ref _mode, value)) return;
-            Raise(nameof(IsEvtx)); Raise(nameof(IsRemote)); Raise(nameof(ShowChannels));
+            Raise(nameof(IsEvtx)); Raise(nameof(ShowChannels));
             if (value == SourceMode.Evtx && SelectedRange == 1) SelectedRange = 4;
         }
     }
     public bool IsEvtx => Mode == SourceMode.Evtx;
-    public bool IsRemote => Mode == SourceMode.Uzak;
     public bool ShowChannels => Mode != SourceMode.Evtx;
 
-    private string _remoteComputer = "", _remoteDomain = "", _remoteUser = "";
-    public string RemoteComputer { get => _remoteComputer; set { if (Set(ref _remoteComputer, value)) RemoteState.Clear(); } }
-    public string RemoteDomain { get => _remoteDomain; set => Set(ref _remoteDomain, value); }
-    public string RemoteUser { get => _remoteUser; set => Set(ref _remoteUser, value); }
-    public FieldState RemoteState { get; } = new();
     public FieldState EvtxState { get; } = new();
     public FieldState RangeState { get; } = new();
-
-    /// <summary>Parola yalnızca bellekte tutulur; diske/ayarlara yazılmaz.</summary>
-    public void SetPassword(SecureString pw) { _password?.Dispose(); _password = pw.Length > 0 ? pw.Copy() : null; }
 
     private int _range = 1;
     public int SelectedRange { get => _range; set { if (Set(ref _range, value)) { Raise(nameof(IsCustomRange)); RangeState.Clear(); } } }
@@ -138,14 +126,28 @@ public sealed class MainViewModel : ObservableObject
     public bool IsScanning { get => _scanning; private set => Set(ref _scanning, value); }
     private string _status = "Hazır. Kaynağı ve aralığı seçip taramayı başlatın.";
     public string Status { get => _status; set => Set(ref _status, value); }
-    private string _summary = "Henüz tarama yapılmadı.";
+    private string _summary = "";
     public string Summary { get => _summary; set => Set(ref _summary, value); }
 
     private bool _noise;
     public bool NoiseMode { get => _noise; set { if (Set(ref _noise, value)) RefreshFindings(); } }
 
     private Finding? _selected;
-    public Finding? SelectedFinding { get => _selected; set => Set(ref _selected, value); }
+    public Finding? SelectedFinding
+    {
+        get => _selected;
+        set
+        {
+            if (!Set(ref _selected, value)) return;
+            DetailFacts = value == null ? [] : FindingDetails.Facts(value);
+            DetailCards = value == null ? [] : FindingDetails.Cards(value);
+            Raise(nameof(DetailFacts)); Raise(nameof(DetailCards)); Raise(nameof(HasDetailCards)); Raise(nameof(DetailCardsCaption));
+        }
+    }
+    public List<DetailField> DetailFacts { get; private set; } = [];
+    public List<DetailCard> DetailCards { get; private set; } = [];
+    public bool HasDetailCards => DetailCards.Count > 0;
+    public string DetailCardsCaption => SelectedFinding is { } f && f.Count > DetailCards.Count ? $"  ·  {DetailCards.Count} farklı örnek / {f.Count} olay" : "";
 
     // ───── ayarlar alanları ─────
     private string _accounts = "", _hosts = "", _paths = "", _ips = "", _signers = "", _strong = "", _keywords = "";
@@ -268,22 +270,10 @@ public sealed class MainViewModel : ObservableObject
             case SourceMode.Evtx:
                 if (EvtxFiles.Count == 0) { EvtxState.Fail("En az bir .evtx dosyası ekleyin."); return null; }
                 return new ScanRequest { EvtxFiles = [.. EvtxFiles], FromUtc = from, ToUtc = to };
-            case SourceMode.Uzak:
-                if (string.IsNullOrWhiteSpace(RemoteComputer)) { RemoteState.Fail("Bilgisayar adı zorunludur."); return null; }
-                return new ScanRequest
-                {
-                    ChannelList = channels, FromUtc = from, ToUtc = to,
-                    Remote = new RemoteTarget
-                    {
-                        Computer = RemoteComputer.Trim(), Domain = NullIfEmpty(RemoteDomain), User = NullIfEmpty(RemoteUser), Password = _password?.Copy(),
-                    },
-                };
             default:
                 return new ScanRequest { ChannelList = channels, FromUtc = from, ToUtc = to };
         }
     }
-
-    private static string? NullIfEmpty(string s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
     private async Task ScanAsync()
     {
@@ -303,7 +293,6 @@ public sealed class MainViewModel : ObservableObject
         catch (OperationCanceledException) { Status = "Tarama iptal edildi."; }
         finally
         {
-            req.Remote?.Dispose();
             IsScanning = false;
             _cts?.Dispose(); _cts = null;
             CommandManagerRefresh();
@@ -340,7 +329,7 @@ public sealed class MainViewModel : ObservableObject
         var hi = list.Count(f => f.Severity >= Severity.Yuksek);
         var off = _result.Coverage.Count(c => !c.Active);
         Summary = NoiseMode
-            ? $"Gürültü modu: {list.Count:N0} ham eşleşme (Düşük/Bilgi dahil, korelasyonsuz)."
+            ? $"Daha Fazla Bilgi: {list.Count:N0} ham eşleşme (Düşük/Bilgi dahil, korelasyonsuz)."
             : list.Count == 0
                 ? $"Anlamlı bulgu yok. {off} kural kapsam dışı — kapalı denetim 'temiz' demek değildir; 'Kurallar ve kapsam' sekmesine bakın."
                 : $"{list.Count} bulgu ({hi} Kritik/Yüksek) · {_result.SourceText} · {off} kural kapsam dışı";

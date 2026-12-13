@@ -1,4 +1,4 @@
-# Crypton LogHunter — Kullanım
+﻿# Crypton LogHunter — Kullanım
 
 Crypton LogHunter, Windows olay günlüklerinden **yalnızca anlamlı güvenlik sinyallerini** çıkaran, salt okunur bir triyaj aracıdır.
 Hedef: sızma, yanal hareket ve fidye yazılımı hazırlığını, gürültü üretmeden görünür kılmak.
@@ -15,8 +15,6 @@ Hedef: sızma, yanal hareket ve fidye yazılımı hazırlığını, gürültü �
   Windows Defender/Operational, TerminalServices (RemoteConnectionManager, LocalSessionManager).
 - **.evtx dosyaları:** Başka makinelerden toplanmış veya WEF ile birleştirilmiş günlükler. Akış hâlinde okunur; büyük dosyalar desteklenir.
   Varsayılan aralık "Tümü"dür.
-- **Uzak bilgisayar:** Ad + (isteğe bağlı) etki alanı/kullanıcı/parola. Kimlik bilgisi yalnızca bellekte tutulur.
-  Hedefte "Uzak Olay Günlüğü Yönetimi (RPC)" güvenlik duvarı kuralı açık olmalı, hesap Event Log Readers/Administrators üyesi olmalıdır.
 
 ## Gürültü kontrolü
 
@@ -28,7 +26,7 @@ Hedef: sızma, yanal hareket ve fidye yazılımı hazırlığını, gürültü �
 4. **Taban çizgisi:** Makine hesapları, SYSTEM/LOCAL SERVICE, Defender güncelleme sürücüsü, \Microsoft\ altındaki şüphesiz
    sistem görevleri, sıradan 5007 Defender ayar değişiklikleri gibi bilinen gürültüler yok sayılır.
 5. **İzin listesi (Ayarlar):** Hesap, host, IP, yol, imzalayan; `*` joker karakteri.
-6. **Varsayılan görünüm:** Orta ve üstü korelasyonlu bulgular. **Gürültü modu** (varsayılan kapalı) ham eşleşmeleri ve Düşük/Bilgi kayıtlarını gösterir.
+6. **Varsayılan görünüm:** Orta ve üstü korelasyonlu bulgular. **Daha Fazla Bilgi** (varsayılan kapalı) ham eşleşmeleri ve Düşük/Bilgi kayıtlarını gösterir.
 
 ## Kapsam dışı uyarıları
 
@@ -51,7 +49,7 @@ Günlük boyutlarını büyütün (ör. Security ≥ 1 GB); uzun bekleme süreli
 
 ```
 CryptonLogHunter.exe --scan [--evtx <dosya.evtx>]... [--channels Security,System,...]
-                     [--since 24h|7d|30d|all] [--report <yol.md|.html|.csv>] [--noise] [--computer <ad>]
+                     [--since 24h|7d|30d|all] [--report <yol.md|.html|.csv>] [--noise]
 ```
 
 Çıkış kodu: `0` Kritik/Yüksek bulgu yok · `2` Kritik/Yüksek bulgu var · `1` hata · `64` hatalı kullanım.
@@ -71,5 +69,5 @@ CSV (Excel formül enjeksiyonuna karşı korumalı), Markdown ve HTML. HTML rapo
 
 ## Güvenlik
 
-Salt okunur; günlükler asla değiştirilmez/temizlenmez. Telemetri yok, ağ bağlantısı yalnızca uzak bilgisayar modunda.
+Salt okunur; günlükler asla değiştirilmez/temizlenmez. Telemetri yok, ağ bağlantısı yok.
 XML DTD işleme kapalıdır. Ayarlar `%LOCALAPPDATA%\CryptonLogHunter\settings.json` dosyasındadır (`CRYPTON_LH_DATA_DIR` ile değiştirilebilir).

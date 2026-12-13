@@ -14,7 +14,7 @@ public sealed class ScanResult
     public DateTime ScannedUtc { get; set; } = DateTime.UtcNow;
     public string SourceText { get; set; } = "";
 
-    /// <summary>Varsayılan görünüm: korelasyonlu, Orta ve üstü bulgular. Gürültü modu: tüm ham eşleşmeler (Düşük/Bilgi dahil).</summary>
+    /// <summary>Varsayılan görünüm: korelasyonlu, Orta ve üstü bulgular. Daha Fazla Bilgi: tüm ham eşleşmeler (Düşük/Bilgi dahil).</summary>
     public List<Finding> Visible(bool noise) => noise
         ? Matches.OrderByDescending(m => m.Severity).ThenBy(m => m.Event.TimeUtc).Select(DetectionEngine.ToFinding).ToList()
         : Findings.Where(f => f.Severity >= Severity.Orta).ToList();

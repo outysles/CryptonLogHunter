@@ -50,7 +50,7 @@ public partial class App : Application
     public static string ErrorText(Exception ex) => ex switch
     {
         UserException => ex.Message,
-        UnauthorizedAccessException => "Erişim reddedildi. Security günlüğü ve uzak bilgisayarlar için yönetici yetkisi gerekir.",
+        UnauthorizedAccessException => "Erişim reddedildi. Security günlüğü için yönetici yetkisi gerekir.",
         System.Diagnostics.Eventing.Reader.EventLogException el => "Olay günlüğü okunamadı: " + el.Message,
         IOException io => "Dosya işlemi başarısız: " + io.Message,
         _ => "Beklenmeyen hata: " + ex.Message,

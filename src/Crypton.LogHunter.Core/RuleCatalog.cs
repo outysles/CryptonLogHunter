@@ -105,7 +105,7 @@ public static class RuleCatalog
         {
             Id = "LH-030", Title = "Kerberoasting: RC4 servis bileti talepleri", Severity = Severity.Yuksek, Mitre = "T1558.003",
             Keys = [(Channels.Security, 4769)], Requirement = KerberosReq, CoverageCheck = c => KerberosCoverage(c, 4769),
-            Rationale = "Bir hesabın 1 saat içinde çok sayıda farklı servis için RC4 (0x17) şifreli bilet istemesi Kerberoasting göstergesidir. Tekil RC4 talepleri yalnızca gürültü modunda görünür.",
+            Rationale = "Bir hesabın 1 saat içinde çok sayıda farklı servis için RC4 (0x17) şifreli bilet istemesi Kerberoasting göstergesidir. Tekil RC4 talepleri yalnızca 'Daha Fazla Bilgi' görünümünde görünür.",
             Aggregate = Kerberoast,
         },
         new Rule
@@ -122,7 +122,7 @@ public static class RuleCatalog
             Id = "LH-040", Title = "Yeni servis kuruldu", Severity = Severity.Yuksek, Mitre = "T1543.003",
             Keys = [(Channels.System, 7045), (Channels.Security, 4697)],
             Requirement = "7045 varsayılan olarak açıktır. 4697 için: System → Audit Security System Extension.",
-            Rationale = "PsExec, Cobalt Strike ve fidye yazılımları servis kurarak yayılır. Komut yorumlayıcı, LOLBin, kullanıcı yazılabilir klasör veya uzak paylaşım içeren yollar Yüksek; diğer servisler Düşük (yalnızca gürültü modunda).",
+            Rationale = "PsExec, Cobalt Strike ve fidye yazılımları servis kurarak yayılır. Komut yorumlayıcı, LOLBin, kullanıcı yazılabilir klasör veya uzak paylaşım içeren yollar Yüksek; diğer servisler Düşük (yalnızca 'Daha Fazla Bilgi' görünümünde).",
             Match = (e, _) =>
             {
                 if (e.EventId == 7045 && e.Provider.Length > 0 && !e.Provider.Contains("Service Control Manager", StringComparison.OrdinalIgnoreCase)) return null;
@@ -147,7 +147,7 @@ public static class RuleCatalog
             Id = "LH-050", Title = "Şüpheli PowerShell betiği (Script Block)", Severity = Severity.Yuksek, Mitre = "T1059.001",
             Keys = [(Channels.PowerShell, 4104)],
             Requirement = "GPO: Windows PowerShell → 'Turn on PowerShell Script Block Logging'.",
-            Rationale = "Anahtar kelimeler kelime sınırıyla eşleşir. Güçlü kelime (Mimikatz, AMSI atlatma…) veya 3+ zayıf kelime Yüksek; 2 zayıf kelime Orta; tek zayıf kelime yalnızca gürültü modunda.",
+            Rationale = "Anahtar kelimeler kelime sınırıyla eşleşir. Güçlü kelime (Mimikatz, AMSI atlatma…) veya 3+ zayıf kelime Yüksek; 2 zayıf kelime Orta; tek zayıf kelime yalnızca 'Daha Fazla Bilgi' görünümünde.",
             CoverageCheck = c => c.Has(Channels.PowerShell) && c.Count(Channels.PowerShell, 4104) == 0
                 ? "PowerShell günlüğünde hiç 4104 kaydı yok: Script Block Logging kapalı olabilir." : null,
             Match = (e, c) =>
@@ -188,7 +188,7 @@ public static class RuleCatalog
         {
             Id = "LH-062", Title = "Defender zararlı yazılım tespiti", Severity = Severity.Yuksek, Mitre = "T1204",
             Keys = [(Channels.Defender, 1116), (Channels.Defender, 1117), (Channels.Defender, 1118), (Channels.Defender, 1119)],
-            Rationale = "Tespit (1116) yüksek sinyaldir. Temizleme başarısızsa (1118/1119) Kritik; başarılı temizleme (1117) yalnızca gürültü modunda.",
+            Rationale = "Tespit (1116) yüksek sinyaldir. Temizleme başarısızsa (1118/1119) Kritik; başarılı temizleme (1117) yalnızca 'Daha Fazla Bilgi' görünümünde.",
             Match = (e, _) => new Hit(Account: e["Detection User"], Path: e["Path"],
                 Severity: e.EventId switch { 1117 => Severity.Dusuk, 1118 or 1119 => Severity.Kritik, _ => null },
                 Detail: $"{Or(e["Threat Name"], "?")} — {Trim(e["Path"])}" + (e.EventId is 1118 or 1119 ? " [TEMİZLEME BAŞARISIZ]" : "")),
@@ -246,14 +246,14 @@ public static class RuleCatalog
             Id = "LH-080", Title = "RDP oturumu: dış, yeni veya tünellenmiş kaynak", Severity = Severity.Yuksek, Mitre = "T1021.001",
             Keys = [(Channels.Security, 4624), (Channels.Security, 4672), (Channels.RdpRcm, 1149)], Requirement = LogonReq + " Alternatif: TerminalServices-RemoteConnectionManager günlüğü (1149).",
             CoverageCheck = c => c.Has(Channels.RdpRcm) ? null : LogonCoverage(c),
-            Rationale = "Tip 10 oturum / 1149 kayıtları kaynak IP'ye göre değerlendirilir: internet IP'si Yüksek (ayrıcalıklıysa Kritik), loopback (tünel) veya hesabın tarama penceresinin son %20'sinde ilk kez görülen kaynak Orta. Bilinen iç kaynaklar yalnızca gürültü modunda.",
+            Rationale = "Tip 10 oturum / 1149 kayıtları kaynak IP'ye göre değerlendirilir: internet IP'si Yüksek (ayrıcalıklıysa Kritik), loopback (tünel) veya hesabın tarama penceresinin son %20'sinde ilk kez görülen kaynak Orta. Bilinen iç kaynaklar yalnızca 'Daha Fazla Bilgi' görünümünde.",
             Aggregate = Rdp,
         },
         new Rule
         {
             Id = "LH-081", Title = "RDP oturumuna yeniden bağlanma / ayrılma", Severity = Severity.Bilgi, Mitre = "T1021.001",
             Keys = [(Channels.Security, 4778), (Channels.Security, 4779)], Requirement = "Logon/Logoff → Audit Other Logon/Logoff Events.",
-            Rationale = "Yeniden bağlanma olayları normaldir; yalnızca internet IP'sinden olanlar Orta, diğerleri yalnızca gürültü modunda.",
+            Rationale = "Yeniden bağlanma olayları normaldir; yalnızca internet IP'sinden olanlar Orta, diğerleri yalnızca 'Daha Fazla Bilgi' görünümünde.",
             Match = (e, _) =>
             {
                 var ip = NetUtil.Clean(e["ClientAddress"]);
@@ -273,7 +273,7 @@ public static class RuleCatalog
         {
             Id = "LH-091", Title = "WinRM uzak kabuk oturumu", Severity = Severity.Dusuk, Mitre = "T1021.006",
             Keys = [(Channels.WinRM, 91)],
-            Rationale = "WinRM ile kabuk açılışı yönetimde olağandır; bağlam için yalnızca gürültü modunda listelenir, WinRM altından açılan kabuklar LH-073'te değerlendirilir.",
+            Rationale = "WinRM ile kabuk açılışı yönetimde olağandır; bağlam için yalnızca 'Daha Fazla Bilgi' görünümünde listelenir, WinRM altından açılan kabuklar LH-073'te değerlendirilir.",
             Match = (e, _) => new Hit(Account: e["_UserSid"], Detail: "WSMan kabuğu: " + Trim(Or(e["resourceUri"], e["Param1"]))),
         },
     ];

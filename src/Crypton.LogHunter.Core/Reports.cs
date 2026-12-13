@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Net;
 using System.Text;
 
@@ -37,7 +37,7 @@ public static class Reports
         sb.AppendLine($"- Kaynak: {Md(r.SourceText)}");
         sb.AppendLine($"- Tarama: {T(r.ScannedUtc)} UTC; başlangıç: {(r.FromUtc is { } f ? T(f) + " UTC" : "tümü")}");
         sb.AppendLine($"- Okunan ilgili olay: {r.EventsRead:N0}; bulgu: {list.Count} (Kritik/Yüksek: {list.Count(x => x.Severity >= Severity.Yuksek)}); izin listesiyle bastırılan eşleşme: {r.Suppressed}");
-        sb.AppendLine($"- Görünüm: {(noise ? "gürültü modu (ham eşleşmeler)" : "yalnızca korelasyonlu, Orta ve üstü bulgular")}");
+        sb.AppendLine($"- Görünüm: {(noise ? "Daha Fazla Bilgi (ham eşleşmeler)" : "yalnızca korelasyonlu, Orta ve üstü bulgular")}");
         foreach (var w in r.Warnings) sb.AppendLine($"- Uyarı: {Md(w)}");
         sb.AppendLine();
         sb.AppendLine("## Bulgular");

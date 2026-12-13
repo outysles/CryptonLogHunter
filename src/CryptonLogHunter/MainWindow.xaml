@@ -169,7 +169,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*" MinHeight="140"/>
                             <RowDefinition Height="6"/>
-                            <RowDefinition Height="260" MinHeight="120"/>
+                            <RowDefinition Height="300" MinHeight="120"/>
                         </Grid.RowDefinitions>
                         <DockPanel Margin="0,0,0,8">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -200,24 +200,95 @@
                         <Border Grid.Row="3" Style="{StaticResource Card}" Padding="12,10" Visibility="{Binding SelectedFinding, Converter={StaticResource NullToVis}}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="3*"/>
                                     <ColumnDefinition Width="14"/>
-                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="2*"/>
                                 </Grid.ColumnDefinitions>
-                                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                    <StackPanel DataContext="{Binding SelectedFinding}">
-                                        <TextBlock FontWeight="SemiBold" TextWrapping="Wrap">
-                                            <Run Text="{Binding RuleId, Mode=OneWay}" Foreground="{StaticResource Accent}"/><Run Text="  "/><Run Text="{Binding Title, Mode=OneWay}"/>
-                                        </TextBlock>
-                                        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,0">
-                                            <Run Text="{Binding SeverityText, Mode=OneWay}"/><Run Text=" · MITRE "/><Run Text="{Binding Mitre, Mode=OneWay}"/><Run Text=" · Olay ID: "/><Run Text="{Binding EventIdsText, Mode=OneWay}"/><Run Text=" · Adet: "/><Run Text="{Binding Count, Mode=OneWay}"/>
-                                        </TextBlock>
-                                        <TextBlock Text="Neden önemli" Style="{StaticResource Label}" Margin="0,10,0,0"/>
-                                        <TextBlock Text="{Binding Rationale}" TextWrapping="Wrap"/>
-                                        <TextBlock Text="Ayrıntılar" Style="{StaticResource Label}" Margin="0,10,0,0"/>
-                                        <ItemsControl ItemsSource="{Binding Details}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Margin="0,0,6,0">
+                                        <StackPanel DataContext="{Binding SelectedFinding}">
+                                            <WrapPanel>
+                                                <Border CornerRadius="4" Padding="7,2" Background="{StaticResource AccentSoft}" Margin="0,0,8,4" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding RuleId}" Foreground="{StaticResource Accent}" FontFamily="{StaticResource Mono}" FontWeight="SemiBold" FontSize="12"/>
+                                                </Border>
+                                                <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,0,4"/>
+                                            </WrapPanel>
+                                            <WrapPanel Margin="0,4,0,0">
+                                                <Border CornerRadius="10" Padding="9,2" Margin="0,0,6,6">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{StaticResource Bg3}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Severity}" Value="Kritik"><Setter Property="Background" Value="#C0392B"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Severity}" Value="Yuksek"><Setter Property="Background" Value="#B4472F"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Severity}" Value="Orta"><Setter Property="Background" Value="#8A6D1C"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Severity}" Value="Dusuk"><Setter Property="Background" Value="#2C4A6B"/></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding SeverityText}" Foreground="White" FontWeight="SemiBold" FontSize="12"/>
+                                                </Border>
+                                                <Border Style="{StaticResource Chip}" ToolTip="MITRE ATT&amp;CK tekniği">
+                                                    <TextBlock FontSize="12"><Run Text="MITRE " Foreground="{StaticResource TextDim}"/><Run Text="{Binding Mitre, Mode=OneWay}" FontFamily="{StaticResource Mono}"/></TextBlock>
+                                                </Border>
+                                                <Border Style="{StaticResource Chip}">
+                                                    <TextBlock FontSize="12"><Run Text="Olay ID " Foreground="{StaticResource TextDim}"/><Run Text="{Binding EventIdsText, Mode=OneWay}" FontFamily="{StaticResource Mono}"/></TextBlock>
+                                                </Border>
+                                                <Border Style="{StaticResource Chip}">
+                                                    <TextBlock FontSize="12"><Run Text="Adet " Foreground="{StaticResource TextDim}"/><Run Text="{Binding Count, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock Text="NEDEN ÖNEMLİ" Style="{StaticResource Caption}" Margin="0,8,0,4"/>
+                                            <Border BorderBrush="{StaticResource Accent}" BorderThickness="2,0,0,0" Padding="10,2,0,2">
+                                                <TextBlock Text="{Binding Rationale}" TextWrapping="Wrap" LineHeight="19"/>
+                                            </Border>
+                                        </StackPanel>
+
+                                        <ItemsControl ItemsSource="{Binding DetailFacts}" Margin="0,12,0,0">
+                                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                             <ItemsControl.ItemTemplate>
-                                                <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,4" FontFamily="{StaticResource Mono}" FontSize="12"/></DataTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Margin="0,0,22,6" MaxWidth="320">
+                                                        <TextBlock Text="{Binding Label}" Style="{StaticResource Hint}" FontSize="11"/>
+                                                        <TextBlock Text="{Binding Value}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}" FontFamily="{StaticResource Mono}" FontSize="12"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,6" Visibility="{Binding HasDetailCards, Converter={StaticResource BoolToVis}}">
+                                            <Run Text="AYRINTILAR"/><Run Text="{Binding DetailCardsCaption, Mode=OneWay}"/>
+                                        </TextBlock>
+                                        <ItemsControl ItemsSource="{Binding DetailCards}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,0,0,6">
+                                                        <StackPanel>
+                                                            <DockPanel>
+                                                                <TextBlock DockPanel.Dock="Left" Text="{Binding Index}" Foreground="{StaticResource TextFaint}" FontFamily="{StaticResource Mono}" FontSize="11" Margin="0,1,8,0"/>
+                                                                <Border DockPanel.Dock="Right" CornerRadius="3" Padding="6,1" Background="{StaticResource DangerSoft}" Margin="8,0,0,0" VerticalAlignment="Top"
+                                                                        Visibility="{Binding HasTag, Converter={StaticResource BoolToVis}}">
+                                                                    <TextBlock Text="{Binding Tag}" Foreground="{StaticResource Danger}" FontSize="11" FontWeight="SemiBold"/>
+                                                                </Border>
+                                                                <TextBlock TextWrapping="Wrap">
+                                                                    <Run Text="{Binding HeadlineLabel, Mode=OneWay}" Foreground="{StaticResource TextDim}"/><Run Text="{Binding Headline, Mode=OneWay}" FontWeight="SemiBold"/>
+                                                                </TextBlock>
+                                                            </DockPanel>
+                                                            <ItemsControl ItemsSource="{Binding Fields}" Margin="0,4,0,0">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <Grid Margin="0,2,0,0">
+                                                                            <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                                                            <TextBlock Text="{Binding Label}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,1,0,0"/>
+                                                                            <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="{StaticResource Mono}" FontSize="11.5"
+                                                                                       TextWrapping="Wrap" MaxHeight="48" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}"/>
+                                                                        </Grid>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                     </StackPanel>
@@ -271,9 +342,8 @@
 
                 <TabItem Header="Ayarlar">
                     <DockPanel Margin="6,4,6,6">
-                        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-                            <Button DockPanel.Dock="Left" Content="Ayarları kaydet" Command="{Binding SaveSettingsCommand}" Style="{StaticResource AccentButton}" MinWidth="140"/>
-                        </DockPanel>
+                        <Button DockPanel.Dock="Bottom" Content="Ayarları kaydet" Command="{Binding SaveSettingsCommand}" Style="{StaticResource AccentButton}" MinWidth="140"
+                                HorizontalAlignment="Left" Margin="0,10,0,0"/>
                         <TabControl>
                             <TabItem Header="İzin listesi">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -302,19 +372,22 @@
                             </TabItem>
                             <TabItem Header="Eşikler ve korelasyon">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                    <Border Style="{StaticResource SectionCard}" Margin="0,8,0,0" HorizontalAlignment="Left" Width="560">
+                                    <Border Style="{StaticResource SectionCard}" Margin="0,8,0,0">
                                         <StackPanel>
                                             <Grid>
-                                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/><ColumnDefinition Width="28"/>
+                                                    <ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                                 <StackPanel><TextBlock Text="Kaba kuvvet: deneme" Style="{StaticResource Label}"/><TextBox Text="{Binding BruteForceCount}"/></StackPanel>
                                                 <StackPanel Grid.Column="2"><TextBlock Text="… dakika içinde" Style="{StaticResource Label}"/><TextBox Text="{Binding BruteForceMinutes}"/></StackPanel>
-                                                <StackPanel Grid.Row="1" Margin="0,8,0,0"><TextBlock Text="Püskürtme: farklı hesap" Style="{StaticResource Label}"/><TextBox Text="{Binding SprayAccounts}"/></StackPanel>
-                                                <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,8,0,0"><TextBlock Text="… dakika içinde" Style="{StaticResource Label}"/><TextBox Text="{Binding SprayMinutes}"/></StackPanel>
-                                                <StackPanel Grid.Row="2" Margin="0,8,0,0"><TextBlock Text="Yanal hareket: host" Style="{StaticResource Label}"/><TextBox Text="{Binding LateralHosts}"/></StackPanel>
-                                                <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,8,0,0"><TextBlock Text="… dakika içinde" Style="{StaticResource Label}"/><TextBox Text="{Binding LateralMinutes}"/></StackPanel>
-                                                <StackPanel Grid.Row="3" Margin="0,8,0,0"><TextBlock Text="Kerberoasting: servis / saat" Style="{StaticResource Label}"/><TextBox Text="{Binding KerberoastServices}"/></StackPanel>
-                                                <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,8,0,0"><TextBlock Text="Korelasyon penceresi (dk)" Style="{StaticResource Label}"/><TextBox Text="{Binding CorrelationMinutes}"/></StackPanel>
+                                                <StackPanel Grid.Column="4"><TextBlock Text="Püskürtme: farklı hesap" Style="{StaticResource Label}"/><TextBox Text="{Binding SprayAccounts}"/></StackPanel>
+                                                <StackPanel Grid.Column="6"><TextBlock Text="… dakika içinde" Style="{StaticResource Label}"/><TextBox Text="{Binding SprayMinutes}"/></StackPanel>
+                                                <StackPanel Grid.Row="1" Margin="0,12,0,0"><TextBlock Text="Yanal hareket: host" Style="{StaticResource Label}"/><TextBox Text="{Binding LateralHosts}"/></StackPanel>
+                                                <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,12,0,0"><TextBlock Text="… dakika içinde" Style="{StaticResource Label}"/><TextBox Text="{Binding LateralMinutes}"/></StackPanel>
+                                                <StackPanel Grid.Row="1" Grid.Column="4" Margin="0,12,0,0"><TextBlock Text="Kerberoasting: servis / saat" Style="{StaticResource Label}"/><TextBox Text="{Binding KerberoastServices}"/></StackPanel>
+                                                <StackPanel Grid.Row="1" Grid.Column="6" Margin="0,12,0,0"><TextBlock Text="Korelasyon penceresi (dk)" Style="{StaticResource Label}"/><TextBox Text="{Binding CorrelationMinutes}"/></StackPanel>
                                             </Grid>
                                             <TextBlock Style="{StaticResource FieldError}" Text="{Binding ThresholdState.Error}" Visibility="{Binding ThresholdState.HasError, Converter={StaticResource BoolToVis}}"/>
                                         </StackPanel>

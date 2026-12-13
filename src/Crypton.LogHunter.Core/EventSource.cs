@@ -1,18 +1,7 @@
 using System.Diagnostics.Eventing.Reader;
 using System.Globalization;
-using System.Security;
 
 namespace Crypton.LogHunter.Core;
-
-/// <summary>Uzak bilgisayar bağlantı bilgisi. Parola yalnızca bellekte (SecureString) tutulur, diske yazılmaz.</summary>
-public sealed class RemoteTarget : IDisposable
-{
-    public required string Computer { get; init; }
-    public string? Domain { get; init; }
-    public string? User { get; init; }
-    public SecureString? Password { get; init; }
-    public void Dispose() => Password?.Dispose();
-}
 
 public sealed class ScanRequest
 {
@@ -20,11 +9,10 @@ public sealed class ScanRequest
     public List<string> ChannelList { get; init; } = [.. Channels.All];
     public DateTime? FromUtc { get; init; }
     public DateTime? ToUtc { get; init; }
-    public RemoteTarget? Remote { get; init; }
 
     public string Describe() =>
         EvtxFiles.Count > 0 ? $".evtx: {string.Join(", ", EvtxFiles.Select(Path.GetFileName))}"
-        : Remote != null ? $"Uzak: {Remote.Computer}" : $"Yerel: {Environment.MachineName}";
+        : $"Yerel: {Environment.MachineName}";
 }
 
 /// <summary>Olay günlüklerini salt-okunur ve akış hâlinde okur (EventLogReader + XPath). Hiçbir günlüğü değiştirmez/silmez.</summary>
@@ -67,7 +55,7 @@ public static class EventSource
             yield break;
         }
 
-        using var session = CreateSession(req.Remote);
+        using var session = new EventLogSession();
         foreach (var ch in req.ChannelList.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             if (!required.TryGetValue(ch, out var ids)) continue;
@@ -102,13 +90,6 @@ public static class EventSource
         EventLogNotFoundException => new ChannelStatus(ch, ChannelState.Yok),
         _ => new ChannelStatus(ch, ChannelState.Hata, ex.Message),
     };
-
-    private static EventLogSession CreateSession(RemoteTarget? r)
-    {
-        if (r == null) return new EventLogSession();
-        if (string.IsNullOrWhiteSpace(r.User)) return new EventLogSession(r.Computer);
-        return new EventLogSession(r.Computer, r.Domain ?? "", r.User, r.Password ?? new SecureString(), SessionAuthentication.Default);
-    }
 
     public static ChannelStatus Probe(EventLogSession session, string channel)
     {
