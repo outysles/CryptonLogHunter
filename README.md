@@ -1,24 +1,25 @@
-﻿# Crypton LogHunter
+# Crypton LogHunter
 
-Windows olay günlükleri için gürültüsüz güvenlik triyajı: sızma, yanal hareket ve fidye yazılımı hazırlığı izlerini
-seçilmiş, yüksek sinyalli kurallarla bulur; eşleşmeleri korelasyonla özet bulgulara dönüştürür.
+> Windows olay günlüklerinde gürültüsüz güvenlik triyajı — sızma, yanal hareket ve fidye hazırlığı izleri.
 
-- Kaynaklar: yerel günlükler, `.evtx` dosyaları
-- 26 kural (MITRE ATT&CK eşlemeli): günlük temizleme, ayrıcalıklı grup değişikliği, kaba kuvvet / parola püskürtme,
-  Kerberoasting, AS-REP, şüpheli servis/görev, PowerShell script block, Defender kapatma, gölge kopya/yedek silme,
-  kimlik bilgisi dökümü, WMI/PsExec/impacket izleri, RDP dış/yeni kaynak, yanal hareket
-- Gürültü kontrolü: eşikler, korelasyon penceresi, taban çizgisi, düzenlenebilir izin listesi, varsayılan kapalı "Daha Fazla Bilgi"
-- Kapsam kontrolü: günlük/denetim kapalıysa kural "kapsam dışı" olarak gösterilir, sessizce atlanmaz
-- Çıktı: CSV (formül enjeksiyonu korumalı), Markdown, HTML; başsız CLI (`--scan`, çıkış kodu 2 = Kritik/Yüksek bulgu)
-- Salt okunur, telemetri yok, kimlik bilgileri yalnızca bellekte
+![Kapsam](docs/screenshot-kapsam.png)
+
+![Bulgular](docs/screenshot-bulgular.png)
+
+Yerel günlükler veya `.evtx` dosyalarından yüksek sinyalli kurallarla eşleşme bulur; korelasyonla özet bulgulara dönüştürür. Türkçe arayüz, WPF / .NET 10.
+
+## Öne çıkanlar
+
+- Seçilmiş kural seti (yüksek sinyal, düşük gürültü)
+- Yerel + EVTX dosya kaynakları
+- Korelasyonlu özet bulgular
+- HTML / Markdown / CSV dışa aktarma
+
+## Hızlı başlangıç
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+# → dist\CryptonLogHunter.exe
+```
 
 Ayrıntılar: [docs/KULLANIM.md](docs/KULLANIM.md)
-
-## Derleme
-
-```
-powershell -ExecutionPolicy Bypass -File .\build.ps1
-```
-
-Testleri çalıştırır ve `dist\CryptonLogHunter.exe` (self-contained, tek dosya, win-x64) üretir.
-Yeni sürüm: `.\release.ps1 "değişiklik notu"`.
