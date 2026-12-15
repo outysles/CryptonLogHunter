@@ -1,19 +1,18 @@
 # Crypton LogHunter
 
-> Windows olay günlüklerinde gürültüsüz güvenlik triyajı — sızma, yanal hareket ve fidye hazırlığı izleri.
+> Windows olay günlüklerinde gürültüsüz güvenlik triyajı — sızma, yanal hareket ve fidye yazılımı hazırlığı izleri.
 
-![Kapsam](docs/screenshot-kapsam.png)
+![Crypton LogHunter](docs/hero.jpg)
 
-![Bulgular](docs/screenshot-bulgular.png)
-
-Yerel günlükler veya `.evtx` dosyalarından yüksek sinyalli kurallarla eşleşme bulur; korelasyonla özet bulgulara dönüştürür. Türkçe arayüz, WPF / .NET 10.
+**Crypton LogHunter**, yerel günlükler veya `.evtx` dosyalarından **yüksek sinyalli kurallarla** eşleşme bulur; korelasyonla özet bulgulara dönüştürür. Ham olay listesi yoktur — yalnızca anlamlı sinyaller. WPF / .NET 10, Türkçe arayüz.
 
 ## Öne çıkanlar
 
-- Seçilmiş kural seti (yüksek sinyal, düşük gürültü)
-- Yerel + EVTX dosya kaynakları
-- Korelasyonlu özet bulgular
-- HTML / Markdown / CSV dışa aktarma
+- **Yüksek sinyal** — seçilmiş kural seti, düşük gürültü
+- **Yerel + EVTX** — canlı kanallar veya toplanmış günlük dosyaları
+- **Korelasyon** — MITRE ile ilişkilendirilmiş özet bulgular
+- **Dışa aktarma** — HTML, Markdown, CSV raporlar
+- **Güvenli varsayılan** — salt okunur; telemetri ve ağ bağlantısı yok
 
 ## Hızlı başlangıç
 
@@ -23,3 +22,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
 Ayrıntılar: [docs/KULLANIM.md](docs/KULLANIM.md)
+
+## Yetkili kullanım
+
+Yalnızca yazılı yetkiniz olan sistemlerde veya size ait günlüklerde kullanın. Araç savunma ve olay triyajı içindir; kötüye kullanım sorumluluğu kullanıcıya aittir.
