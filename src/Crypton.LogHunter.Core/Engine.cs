@@ -164,7 +164,8 @@ public sealed class DetectionEngine
     {
         var f = new Finding
         {
-            RuleId = m.Rule.Id, Title = m.Rule.Title, Mitre = m.Rule.Mitre, Rationale = m.Rule.Rationale, Severity = m.Severity,
+            RuleId = m.Rule.Id, Title = m.Rule.Title, Mitre = m.Rule.Mitre, Rationale = m.Rule.Rationale,
+            Guidance = RuleGuidance.For(m.Rule.Id), Severity = m.Severity,
             Account = m.Account, Host = m.Host, SourceIp = m.SourceIp, FirstUtc = m.Event.TimeUtc, LastUtc = m.Event.TimeUtc, Count = 1,
             SampleXml = m.Event.Xml ?? "",
         };

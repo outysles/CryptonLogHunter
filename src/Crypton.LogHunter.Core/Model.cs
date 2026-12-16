@@ -82,6 +82,7 @@ public sealed class Finding
     public required string Title { get; init; }
     public required string Mitre { get; init; }
     public required string Rationale { get; init; }
+    public string Guidance { get; init; } = "";
     public Severity Severity { get; set; }
     public string Account { get; init; } = "";
     public string Host { get; init; } = "";

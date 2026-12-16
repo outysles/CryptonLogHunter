@@ -88,23 +88,27 @@
                     </StackPanel>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="12,12,12,0">
-                            <TextBlock Text="KAYNAK" Style="{StaticResource Caption}" Margin="2,0,0,6"/>
-                            <RadioButton Content="Bu bilgisayar" GroupName="src" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static vm:SourceMode.Yerel}}"/>
-                            <RadioButton Content=".evtx dosyaları" GroupName="src" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static vm:SourceMode.Evtx}}"/>
-                            <StackPanel Margin="0,10,0,0" Visibility="{Binding IsEvtx, Converter={StaticResource BoolToVis}}">
-                                <ListBox ItemsSource="{Binding EvtxFiles}" MaxHeight="120" Margin="0,0,0,6" AutomationProperties.Name=".evtx dosyaları"
-                                         Visibility="{Binding HasEvtx, Converter={StaticResource BoolToVis}}"/>
-                                <StackPanel Orientation="Horizontal">
-                                    <Button Content="Dosya ekle…" Command="{Binding AddEvtxCommand}"
-                                            svc:Shake.Trigger="{Binding EvtxState.Shake}" svc:Shake.HasError="{Binding EvtxState.HasError}"/>
-                                    <Button Content="Temizle" Command="{Binding ClearEvtxCommand}" Style="{StaticResource GhostButton}" Margin="6,0,0,0"/>
+                            <Border Background="{StaticResource Bg2}" BorderBrush="{StaticResource BorderStrong}" BorderThickness="1"
+                                    CornerRadius="{StaticResource RadiusSmall}" Padding="12,10" Margin="0,0,0,4">
+                                <StackPanel>
+                                    <TextBlock Text="KAYNAK" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                                    <RadioButton Content="Bu bilgisayar" GroupName="src" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static vm:SourceMode.Yerel}}"/>
+                                    <RadioButton Content=".evtx dosyaları" GroupName="src" IsChecked="{Binding Mode, Converter={StaticResource EnumEquals}, ConverterParameter={x:Static vm:SourceMode.Evtx}}"/>
+                                    <StackPanel Margin="0,10,0,0" Visibility="{Binding IsEvtx, Converter={StaticResource BoolToVis}}">
+                                        <ListBox ItemsSource="{Binding EvtxFiles}" MaxHeight="120" Margin="0,0,0,6" AutomationProperties.Name=".evtx dosyaları"
+                                                 Visibility="{Binding HasEvtx, Converter={StaticResource BoolToVis}}"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="Dosya ekle…" Command="{Binding AddEvtxCommand}"
+                                                    svc:Shake.Trigger="{Binding EvtxState.Shake}" svc:Shake.HasError="{Binding EvtxState.HasError}"/>
+                                            <Button Content="Temizle" Command="{Binding ClearEvtxCommand}" Style="{StaticResource GhostButton}" Margin="6,0,0,0"/>
+                                        </StackPanel>
+                                        <TextBlock Style="{StaticResource FieldError}" Text="{Binding EvtxState.Error}" Visibility="{Binding EvtxState.HasError, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0" Text="Dosyalar akış hâlinde okunur; büyük .evtx dosyaları desteklenir."/>
+                                    </StackPanel>
                                 </StackPanel>
-                                <TextBlock Style="{StaticResource FieldError}" Text="{Binding EvtxState.Error}" Visibility="{Binding EvtxState.HasError, Converter={StaticResource BoolToVis}}"/>
-                                <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0" Text="Dosyalar akış hâlinde okunur; büyük .evtx dosyaları desteklenir."/>
-                            </StackPanel>
+                            </Border>
 
-                            <TextBlock Text="ZAMAN ARALIĞI" Style="{StaticResource Caption}" Margin="2,16,0,6"/>
-                            <ComboBox ItemsSource="{Binding TimeRanges}" SelectedIndex="{Binding SelectedRange}" AutomationProperties.Name="Zaman aralığı"/>
+                            <TextBlock Text="ZAMAN ARALIĞI" Style="{StaticResource Caption}" Margin="2,16,0,6"/>                            <ComboBox ItemsSource="{Binding TimeRanges}" SelectedIndex="{Binding SelectedRange}" AutomationProperties.Name="Zaman aralığı"/>
                             <Grid Margin="0,8,0,0" Visibility="{Binding IsCustomRange, Converter={StaticResource BoolToVis}}">
                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <StackPanel>
@@ -238,59 +242,94 @@
                                                     <TextBlock FontSize="12"><Run Text="Adet " Foreground="{StaticResource TextDim}"/><Run Text="{Binding Count, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
                                                 </Border>
                                             </WrapPanel>
-                                            <TextBlock Text="NEDEN ÖNEMLİ" Style="{StaticResource Caption}" Margin="0,8,0,4"/>
-                                            <Border BorderBrush="{StaticResource Accent}" BorderThickness="2,0,0,0" Padding="10,2,0,2">
-                                                <TextBlock Text="{Binding Rationale}" TextWrapping="Wrap" LineHeight="19"/>
+                                            <Border BorderBrush="{StaticResource Warning}" BorderThickness="3,0,0,0" Background="#14FFC04D"
+                                                    CornerRadius="{StaticResource RadiusSmall}" Padding="12,10" Margin="0,10,0,0">
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                                        <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource Icons}" FontSize="13" Foreground="{StaticResource Warning}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="Neden önemli?" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Warning}" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Rationale}" TextWrapping="Wrap" LineHeight="19"/>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Border BorderBrush="{StaticResource Accent}" BorderThickness="3,0,0,0" Background="{StaticResource AccentSoft}"
+                                                    CornerRadius="{StaticResource RadiusSmall}" Padding="12,10" Margin="0,10,0,0">
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                                        <TextBlock Text="&#xE90F;" FontFamily="{StaticResource Icons}" FontSize="13" Foreground="{StaticResource Accent}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="Aksiyon önerisi" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Guidance}" TextWrapping="Wrap" LineHeight="19"/>
+                                                </StackPanel>
                                             </Border>
                                         </StackPanel>
 
-                                        <ItemsControl ItemsSource="{Binding DetailFacts}" Margin="0,12,0,0">
-                                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <StackPanel Margin="0,0,22,6" MaxWidth="320">
-                                                        <TextBlock Text="{Binding Label}" Style="{StaticResource Hint}" FontSize="11"/>
-                                                        <TextBlock Text="{Binding Value}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}" FontFamily="{StaticResource Mono}" FontSize="12"/>
-                                                    </StackPanel>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
+                                        <Border BorderBrush="#6A8CFF" BorderThickness="3,0,0,0" Background="#146A8CFF"
+                                                CornerRadius="{StaticResource RadiusSmall}" Padding="12,10" Margin="0,12,0,0">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <TextBlock Text="&#xE8A5;" FontFamily="{StaticResource Icons}" FontSize="13" Foreground="#9BB0FF" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="Bağlam" FontSize="12.5" FontWeight="SemiBold" Foreground="#9BB0FF" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                                <ItemsControl ItemsSource="{Binding DetailFacts}">
+                                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Margin="0,0,22,6" MaxWidth="320">
+                                                                <TextBlock Text="{Binding Label}" Style="{StaticResource Hint}" FontSize="11"/>
+                                                                <TextBlock Text="{Binding Value}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}" FontFamily="{StaticResource Mono}" FontSize="12"/>
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
 
-                                        <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,6" Visibility="{Binding HasDetailCards, Converter={StaticResource BoolToVis}}">
-                                            <Run Text="AYRINTILAR"/><Run Text="{Binding DetailCardsCaption, Mode=OneWay}"/>
-                                        </TextBlock>
-                                        <ItemsControl ItemsSource="{Binding DetailCards}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Border Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,0,0,6">
-                                                        <StackPanel>
-                                                            <DockPanel>
-                                                                <TextBlock DockPanel.Dock="Left" Text="{Binding Index}" Foreground="{StaticResource TextFaint}" FontFamily="{StaticResource Mono}" FontSize="11" Margin="0,1,8,0"/>
-                                                                <Border DockPanel.Dock="Right" CornerRadius="3" Padding="6,1" Background="{StaticResource DangerSoft}" Margin="8,0,0,0" VerticalAlignment="Top"
-                                                                        Visibility="{Binding HasTag, Converter={StaticResource BoolToVis}}">
-                                                                    <TextBlock Text="{Binding Tag}" Foreground="{StaticResource Danger}" FontSize="11" FontWeight="SemiBold"/>
-                                                                </Border>
-                                                                <TextBlock TextWrapping="Wrap">
-                                                                    <Run Text="{Binding HeadlineLabel, Mode=OneWay}" Foreground="{StaticResource TextDim}"/><Run Text="{Binding Headline, Mode=OneWay}" FontWeight="SemiBold"/>
-                                                                </TextBlock>
-                                                            </DockPanel>
-                                                            <ItemsControl ItemsSource="{Binding Fields}" Margin="0,4,0,0">
-                                                                <ItemsControl.ItemTemplate>
-                                                                    <DataTemplate>
-                                                                        <Grid Margin="0,2,0,0">
-                                                                            <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                                                                            <TextBlock Text="{Binding Label}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,1,0,0"/>
-                                                                            <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="{StaticResource Mono}" FontSize="11.5"
-                                                                                       TextWrapping="Wrap" MaxHeight="48" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}"/>
-                                                                        </Grid>
-                                                                    </DataTemplate>
-                                                                </ItemsControl.ItemTemplate>
-                                                            </ItemsControl>
-                                                        </StackPanel>
-                                                    </Border>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
+                                        <Border BorderBrush="{StaticResource BorderStrong}" BorderThickness="3,0,0,0" Background="#12FFFFFF"
+                                                CornerRadius="{StaticResource RadiusSmall}" Padding="12,10" Margin="0,10,0,0"
+                                                Visibility="{Binding HasDetailCards, Converter={StaticResource BoolToVis}}">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="13" Foreground="{StaticResource TextDim}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                                    <TextBlock FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextDim}" VerticalAlignment="Center">
+                                                        <Run Text="Ayrıntılar"/><Run Text="{Binding DetailCardsCaption, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <ItemsControl ItemsSource="{Binding DetailCards}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,0,0,6">
+                                                                <StackPanel>
+                                                                    <DockPanel>
+                                                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Index}" Foreground="{StaticResource TextFaint}" FontFamily="{StaticResource Mono}" FontSize="11" Margin="0,1,8,0"/>
+                                                                        <Border DockPanel.Dock="Right" CornerRadius="3" Padding="6,1" Background="{StaticResource DangerSoft}" Margin="8,0,0,0" VerticalAlignment="Top"
+                                                                                Visibility="{Binding HasTag, Converter={StaticResource BoolToVis}}">
+                                                                            <TextBlock Text="{Binding Tag}" Foreground="{StaticResource Danger}" FontSize="11" FontWeight="SemiBold"/>
+                                                                        </Border>
+                                                                        <TextBlock TextWrapping="Wrap">
+                                                                            <Run Text="{Binding HeadlineLabel, Mode=OneWay}" Foreground="{StaticResource TextDim}"/><Run Text="{Binding Headline, Mode=OneWay}" FontWeight="SemiBold"/>
+                                                                        </TextBlock>
+                                                                    </DockPanel>
+                                                                    <ItemsControl ItemsSource="{Binding Fields}" Margin="0,4,0,0">
+                                                                        <ItemsControl.ItemTemplate>
+                                                                            <DataTemplate>
+                                                                                <Grid Margin="0,2,0,0">
+                                                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="96"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                                                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,1,0,0"/>
+                                                                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="{StaticResource Mono}" FontSize="11.5"
+                                                                                               TextWrapping="Wrap" MaxHeight="48" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}"/>
+                                                                                </Grid>
+                                                                            </DataTemplate>
+                                                                        </ItemsControl.ItemTemplate>
+                                                                    </ItemsControl>
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
                                 </ScrollViewer>
                                 <DockPanel Grid.Column="2">
